@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#660000">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>శ్రీ పాలపోలమ్మ తల్లి దేవస్థానం - పూండి, గోవిందపురం</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans Telugu', sans-serif;
+            background-color: #fff8f0;
+            color: #2c1810;
+            padding-bottom: 5.5rem;
+        }
+        .temple-gradient {
+            background: linear-gradient(135deg, #660000 0%, #990000 60%, #b8860b 100%);
+        }
+        .hidden-screen { display: none; }
+    </style>
+</head>
+<body class="max-w-md mx-auto min-h-screen shadow-2xl bg-[#fff8f0] relative">
+
+    <!-- Top Header -->
+    <header class="temple-gradient text-amber-100 px-4 py-3 sticky top-0 z-40 shadow-md">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <label for="amma-photo-upload" class="cursor-pointer relative group" title="అమ్మవారి ఫోటో మార్చండి">
+                    <img id="header-amma-logo" src="https://placehold.co/80x80/800000/ffd700?text=అమ్మ" alt="Amma" class="w-10 h-10 rounded-full object-cover border-2 border-amber-300 shadow">
+                </label>
+                <input type="file" id="amma-photo-upload" accept="image/*" class="hidden" onchange="updateAmmaPhoto(event)">
+                <div>
+                    <h1 class="text-sm font-bold leading-tight text-white">శ్రీ పాలపోలమ్మ తల్లి</h1>
+                    <p class="text-[10px] text-amber-200">పూండి, గోవిందపురం</p>
+                </div>
+            </div>
+            <button id="admin-btn" onclick="openAdminModal()" class="bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/60 text-amber-100 text-[11px] font-semibold px-2.5 py-1 rounded-full transition">
+                అడ్మిన్
+            </button>
+        </div>
+
+        <!-- Live Telugu Date & Temple Status Bar -->
+        <div class="mt-2 pt-2 border-t border-amber-200/25 flex items-center justify-between text-[11px]">
+            <span id="live-telugu-date" class="text-amber-100 font-medium">తేదీ లోడ్ అవుతోంది...</span>
+            <span id="temple-status-badge" class="px-2 py-0.5 rounded-full font-bold text-[10px] bg-green-600 text-white">తెరిచి ఉంది</span>
+        </div>
+    </header>
+
+    <!-- Screen 1: Home -->
+    <main id="screen-home" class="screen-section">
+        <!-- Daily Information Top Card (Admin updated only) -->
+        <section class="mx-4 mt-3 mb-3">
+            <div class="flex items-center justify-between mb-1.5">
+                <h2 class="text-xs font-bold text-[#800000] flex items-center gap-1">📢 దైనిక సమాచారం</h2>
+                <button onclick="switchScreen('screen-daily')" class="text-[11px] font-semibold text-amber-700 underline">అన్నీ చూడండి</button>
+            </div>
+            <div id="home-daily-updates" class="bg-white rounded-xl p-3 border border-amber-200 shadow-sm">
+                <p class="text-center text-xs text-gray-400 italic py-2">ప్రస్తుతం ఎటువంటి దైనిక సమాచారం లేదు.</p>
+            </div>
+        </section>
+
+        <!-- Main Amma Banner -->
+        <section class="mx-4 mb-4 rounded-2xl overflow-hidden shadow-md border border-amber-300 bg-white">
+            <div class="relative">
+                <img id="main-amma-banner" src="https://placehold.co/600x360/660000/ffd700?text=శ్రీ+పాలపోలమ్మ+తల్లి" alt="శ్రీ పాలపోలమ్మ తల్లి" class="w-full h-48 object-cover">
+                <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/75 to-transparent p-3 text-white">
+                    <p class="text-sm font-bold">ఓం శ్రీ పాలపోలమ్మ తల్లై నమః</p>
+                    <p class="text-[10px] text-amber-200">ఫోటో మార్చడానికి పైన ఉన్న లోగోపై క్లిక్ చేయండి</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quick Actions Grid -->
+        <section class="mx-4 mb-4 grid grid-cols-2 gap-2.5">
+            <button onclick="switchScreen('screen-daily')" class="bg-white p-3 rounded-xl shadow-sm border border-amber-200 text-left hover:bg-amber-50 transition">
+                <span class="text-lg">📢</span>
+                <p class="text-xs font-bold text-[#800000] mt-1">దైనిక సమాచారం</p>
+                <p class="text-[10px] text-gray-500">తాజా ప్రకటనలు</p>
+            </button>
+            <button onclick="switchScreen('screen-seva')" class="bg-white p-3 rounded-xl shadow-sm border border-amber-200 text-left hover:bg-amber-50 transition">
+                <span class="text-lg">🪔</span>
+                <p class="text-xs font-bold text-[#800000] mt-1">సేవ బుకింగ్</p>
+                <p class="text-[10px] text-gray-500">భక్తుల సేవలు</p>
+            </button>
+            <button onclick="switchScreen('screen-annadanam')" class="bg-white p-3 rounded-xl shadow-sm border border-amber-200 text-left hover:bg-amber-50 transition">
+                <span class="text-lg">🍚</span>
+                <p class="text-xs font-bold text-[#800000] mt-1">అన్నదానం</p>
+                <p class="text-[10px] text-gray-500">దాతల వివరాలు</p>
+            </button>
+            <button onclick="switchScreen('screen-mantras')" class="bg-white p-3 rounded-xl shadow-sm border border-amber-200 text-left hover:bg-amber-50 transition">
+                <span class="text-lg">📿</span>
+                <p class="text-xs font-bold text-[#800000] mt-1">సహస్రనామం & మంత్రాలు</p>
+                <p class="text-[10px] text-gray-500">లలితా సహస్రనామావళి</p>
+            </button>
+        </section>
+
+        <!-- Daily Panchangam Card -->
+        <section class="mx-4 mb-4 bg-white rounded-xl p-3.5 shadow-sm border border-amber-200">
+            <h3 class="text-xs font-bold text-[#800000] mb-2">🗓️ నేటి పంచాంగం (Daily Panchangam)</h3>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+                <div class="bg-amber-50 p-2 rounded-lg border border-amber-100">
+                    <span class="text-gray-500 block text-[10px]">తిథి</span>
+                    <span class="font-semibold text-[#800000]">శుక్ల / కృష్ణ పక్షం</span>
+                </div>
+                <div class="bg-amber-50 p-2 rounded-lg border border-amber-100">
+                    <span class="text-gray-500 block text-[10px]">నక్షత్రం</span>
+                    <span class="font-semibold text-[#800000]">రోజువారీ నక్షత్రం</span>
+                </div>
+                <div class="bg-amber-50 p-2 rounded-lg border border-amber-100">
+                    <span class="text-gray-500 block text-[10px]">రాహుకాలం</span>
+                    <span class="font-semibold text-[#800000]" id="panchang-rahukalam">--</span>
+                </div>
+                <div class="bg-amber-50 p-2 rounded-lg border border-amber-100">
+                    <span class="text-gray-500 block text-[10px]">అభిజిత్ ముహూర్తం</span>
+                    <span class="font-semibold text-[#800000]">11:45 AM - 12:30 PM</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Donate / UPI Card -->
+        <section class="mx-4 mb-4 bg-white rounded-xl p-3.5 shadow-sm border border-amber-200">
+            <h3 class="text-xs font-bold text-[#800000] mb-1">🙏 అన్నదానం & దేవాలయ విరాళం (UPI)</h3>
+            <p class="text-[11px] text-gray-600 mb-2">దేవాలయ అభివృద్ధి మరియు నిత్యాన్నదానం కోసం మీ వంతు సహాయం చేయండి.</p>
+            <div class="flex items-center justify-between bg-amber-50 p-2.5 rounded-lg border border-amber-200">
+                <span class="text-xs font-bold text-[#2c1810]" id="temple-upi-id">palapolamma@upi</span>
+                <button onclick="copyUpiId()" class="bg-[#800000] text-white text-[11px] px-2.5 py-1 rounded-md font-semibold">కాపీ</button>
+            </div>
+            <!-- Admin Only UPI Edit Form -->
+            <div id="upi-admin-form" class="hidden mt-2.5 pt-2.5 border-t border-amber-100 flex gap-2">
+                <input id="upi-edit-input" type="text" placeholder="కొత్త UPI ID / నంబర్" class="flex-1 p-2 text-xs border border-amber-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#800000]">
+                <button onclick="updateUpiId()" class="bg-green-700 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg">సేవ్</button>
+            </div>
+        </section>
+
+        <!-- Temple Helpline -->
+        <section class="mx-4 mb-4 bg-white rounded-xl p-3.5 shadow-sm border border-amber-200">
+            <h3 class="text-xs font-bold text-[#800000] mb-1">📞 దేవాలయ సంప్రదింపు వివరాలు</h3>
+            <p class="text-xs text-gray-700">శ్రీ పాలపోలమ్మ తల్లి దేవస్థానం, పూండి, గోవిందపురం</p>
+            <p class="text-xs text-gray-600 mt-1">ఉదయం దర్శనం: 6:00 AM - 12:30 PM</p>
+            <p class="text-xs text-gray-600">సాయంత్రం దర్శనం: 4:30 PM - 8:30 PM</p>
+            <div class="mt-2.5 pt-2.5 border-t border-amber-100 space-y-2">
+                <p class="text-[11px] font-bold text-[#800000]">హెల్ప్ లైన్ నంబర్లు:</p>
+                <a href="tel:9490638520" class="flex items-center justify-between bg-amber-50 px-3 py-2 rounded-lg border border-amber-200 text-xs hover:bg-amber-100 transition">
+                    <span class="font-semibold text-[#2c1810]">1) పుచ్చ ఈశ్వరరావు</span>
+                    <span class="font-bold text-[#800000]">📞 9490638520</span>
+                </a>
+                <a href="tel:9441014243" class="flex items-center justify-between bg-amber-50 px-3 py-2 rounded-lg border border-amber-200 text-xs hover:bg-amber-100 transition">
+                    <span class="font-semibold text-[#2c1810]">2) కర్ని రమణ</span>
+                    <span class="font-bold text-[#800000]">📞 9441014243</span>
+                </a>
+            </div>
+            <a href="https://www.google.com/maps/search/?api=1&query=Poondi+Govindapuram+Sri+Palapolamma+Temple" target="_blank" rel="noopener" class="mt-2.5 inline-flex items-center gap-1.5 bg-amber-100 text-[#800000] border border-amber-300 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-amber-200 transition">
+                📍 గూగుల్ మ్యాప్స్ లో దారి చూడండి
+            </a>
+        </section>
+    </main>
+
+    <!-- Screen 2: Daily Updates -->
+    <section id="screen-daily" class="screen-section hidden-screen px-4 py-4">
+        <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-bold text-[#800000]">📢 దైనిక సమాచారం</h2>
+            <span id="daily-admin-badge" class="hidden text-[10px] bg-green-100 text-green-800 font-bold px-2 py-0.5 rounded-full"></span>
+        </div>
+
+        <!-- Admin Only Post Form -->
+        <div id="daily-admin-form" class="hidden bg-white p-3.5 rounded-xl border border-amber-300 shadow-sm mb-4">
+            <h3 class="text-xs font-bold text-[#800000] mb-2">కొత్త సమాచారం పోస్ట్ చేయండి</h3>
+            <textarea id="daily-text-input" rows="3" placeholder="ఇక్కడ సమాచారం రాయండి..." class="w-full p-2.5 text-xs border border-amber-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#800000]"></textarea>
+            <div class="flex items-center justify-between mt-2">
+                <label class="text-[11px] font-semibold text-[#800000] bg-amber-50 border border-amber-200 px-2.5 py-1.5 rounded-lg cursor-pointer">
+                    📷 ఫోటో / 🎥 వీడియో
+                    <input type="file" id="daily-media-input" accept="image/*,video/*" class="hidden" onchange="previewDailyMedia(event)">
+                </label>
+                <button onclick="addDailyUpdate()" class="bg-[#800000] text-white text-xs font-bold px-4 py-1.5 rounded-lg">పోస్ట్ చేయి</button>
+            </div>
+            <div id="daily-media-preview" class="hidden mt-2"></div>
+        </div>
+
+        <div id="daily-updates-list" class="space-y-3"></div>
+    </section>
+
+    <!-- Screen 3: Seva Booking -->
+    <section id="screen-seva" class="screen-section hidden-screen px-4 py-4">
+        <h2 class="text-sm font-bold text-[#800000] mb-3">🪔 సేవ బుకింగ్</h2>
+        <form onsubmit="submitSevaBooking(event)" class="bg-white p-4 rounded-xl border border-amber-200 shadow-sm space-y-3 mb-4">
+            <div>
+                <label class="block text-[11px] font-semibold text-gray-700 mb-1">పేరు (Name)</label>
+                <input id="seva-name" type="text" required placeholder="మీ పూర్తి పేరు" class="w-full p-2 text-xs border border-amber-200 rounded-lg">
+            </div>
+            <div>
+                <label class="block text-[11px] font-semibold text-gray-700 mb-1">తేదీ (Date)</label>
+                <input id="seva-date" type="date" required class="w-full p-2 text-xs border border-amber-200 rounded-lg">
+            </div>
+            <div>
+                <label class="block text-[11px] font-semibold text-gray-700 mb-1">గ్రామం (Village)</label>
+                <input id="seva-village" type="text" required placeholder="మీ గ్రామం పేరు" class="w-full p-2 text-xs border border-amber-200 rounded-lg">
+            </div>
+            <div>
+                <label class="block text-[11px] font-semibold text-gray-700 mb-1">ఫోన్ నంబర్ (Phone Number)</label>
+                <input id="seva-phone" type="tel" required placeholder="10 అంకెల ఫోన్ నంబర్" class="w-full p-2 text-xs border border-amber-200 rounded-lg">
+            </div>
+            <button type="submit" class="w-full bg-[#800000] text-white text-xs font-bold py-2.5 rounded-lg">సేవ నమోదు చేయండి</button>
+        </form>
+        <div id="seva-list-container" class="space-y-2"></div>
+    </section>
+
+    <!-- Screen 4: Annadanam -->
+    <section id="screen-annadanam" class="screen-section hidden-screen px-4 py-4">
+        <h2 class="text-sm font-bold text-[#800000] mb-3">🍚 అన్నదానం వివరాలు</h2>
+        <div id="annadanam-admin-form" class="hidden bg-white p-3.5 rounded-xl border border-amber-300 shadow-sm mb-4 space-y-2">
+            <h3 class="text-xs font-bold text-[#800000]">అన్నదానం దాతను జోడించండి</h3>
+            <input id="anna-date" type="date" class="w-full p-2 text-xs border border-amber-200 rounded-lg">
+            <input id="anna-donor" type="text" placeholder="దాత పేరు" class="w-full p-2 text-xs border border-amber-200 rounded-lg">
+            <input id="anna-village" type="text" placeholder="గ్రామం" class="w-full p-2 text-xs border border-amber-200 rounded-lg">
+            <button onclick="addAnnadanam()" class="w-full bg-[#800000] text-white text-xs font-bold py-2 rounded-lg">జోడించు</button>
+        </div>
+        <div id="annadanam-list" class="space-y-2"></div>
+    </section>
+
+    <!-- Screen 5: Mantras & Lalitha Sahasranamam -->
+    <section id="screen-mantras" class="screen-section hidden-screen px-4 py-4">
+        <h2 class="text-sm font-bold text-[#800000] mb-3">📿 ముఖ్య మంత్రాలు & సహస్రనామావళి</h2>
+
+        <!-- Important Mantras -->
+        <div class="mb-5">
+            <h3 class="text-xs font-bold text-amber-800 mb-2">ముఖ్య మంత్రాలు</h3>
+            <div id="imp-mantras-list" class="space-y-2"></div>
+        </div>
+
+        <!-- Lalitha Sahasranamam with Search -->
+        <div>
+            <h3 class="text-xs font-bold text-amber-800 mb-2">శ్రీ లలితా సహస్రనామావళి</h3>
+            <input id="sahasranama-search" type="text" oninput="renderSahasranamas()" placeholder="నామం వెతకండి..." class="w-full p-2.5 text-xs border border-amber-200 rounded-lg mb-2.5 bg-white">
+            <div id="sahasranama-list" class="space-y-1.5 max-h-96 overflow-y-auto pr-1"></div>
+        </div>
+    </section>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white border-t border-amber-200 flex justify-around py-2 z-40 shadow-lg">
+        <button onclick="switchScreen('screen-home')" class="flex flex-col items-center text-[10px] font-semibold text-[#800000]">
+            <span class="text-base">🏠</span>హోమ్
+        </button>
+        <button onclick="switchScreen('screen-daily')" class="flex flex-col items-center text-[10px] font-semibold text-[#800000]">
+            <span class="text-base">📢</span>సమాచారం
+        </button>
+        <button onclick="switchScreen('screen-seva')" class="flex flex-col items-center text-[10px] font-semibold text-[#800000]">
+            <span class="text-base">🪔</span>సేవ
+        </button>
+        <button onclick="switchScreen('screen-annadanam')" class="flex flex-col items-center text-[10px] font-semibold text-[#800000]">
+            <span class="text-base">🍚</span>అన్నదానం
+        </button>
+        <button onclick="switchScreen('screen-mantras')" class="flex flex-col items-center text-[10px] font-semibold text-[#800000]">
+            <span class="text-base">📿</span>మంత్రాలు
+        </button>
+    </nav>
+
+    <!-- Admin Login Modal -->
+    <div id="admin-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl p-5 w-full max-w-xs shadow-xl border border-amber-200">
+            <h3 class="text-sm font-bold text-[#800000] mb-2">అడ్మిన్ లాగిన్</h3>
+            <input id="admin-pin" type="password" placeholder="PIN నమోదు చేయండి" class="w-full p-2.5 text-sm border border-amber-200 rounded-lg mb-3 text-center tracking-widest">
+            <div class="flex gap-2">
+                <button onclick="closeAdminModal()" class="flex-1 bg-gray-100 text-gray-700 text-xs font-bold py-2 rounded-lg">రద్దు</button>
+                <button onclick="handleAdminLogin()" class="flex-1 bg-[#800000] text-white text-xs font-bold py-2 rounded-lg">లాగిన్</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase Cloud Sync (Optional Real-Time Sync) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, deleteDoc, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'palapolamma-temple-app';
+        let db = null;
+        let currentUser = null;
+
+        async function initCloudSync() {
+            if (typeof __firebase_config === 'undefined') return;
+            try {
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                const auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                currentUser = auth.currentUser;
+                if (!currentUser) return;
+
+                onSnapshot(
+                    collection(db, 'artifacts', appId, 'public', 'data', 'dailyUpdates'),
+                    (snapshot) => {
+                        const items = [];
+                        snapshot.forEach(d => items.push({ docId: d.id, ...d.data() }));
+                        items.sort((a, b) => (b.id || 0) - (a.id || 0));
+                        window.dailyUpdates = items;
+                        if (window.renderDailyInfo) window.renderDailyInfo();
+                    },
+                    (err) => console.error('Daily updates sync error:', err)
+                );
+
+                onSnapshot(
+                    collection(db, 'artifacts', appId, 'public', 'data', 'sevaBookings'),
+                    (snapshot) => {
+                        const items = [];
+                        snapshot.forEach(d => items.push({ docId: d.id, ...d.data() }));
+                        items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                        window.sevaBookings = items;
+                        if (window.renderSevaBookings) window.renderSevaBookings();
+                    },
+                    (err) => console.error('Seva bookings sync error:', err)
+                );
+
+                onSnapshot(
+                    collection(db, 'artifacts', appId, 'public', 'data', 'annadanam'),
+                    (snapshot) => {
+                        const items = [];
+                        snapshot.forEach(d => items.push({ docId: d.id, ...d.data() }));
+                        items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                        window.annadanamSchedule = items;
+                        if (window.renderAnnadanamSchedule) window.renderAnnadanamSchedule();
+                    },
+                    (err) => console.error('Annadanam sync error:', err)
+                );
+
+                onSnapshot(
+                    doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'upi'),
+                    (snap) => {
+                        if (snap.exists() && snap.data().value) {
+                            const upiEl = document.getElementById('temple-upi-id');
+                            if (upiEl) upiEl.textContent = snap.data().value;
+                        }
+                    },
+                    (err) => console.error('UPI sync error:', err)
+                );
+            } catch (e) {
+                console.error('Cloud init failed:', e);
+            }
+        }
+
+        window.cloudSetUpi = async function(upiValue) {
+            if (!db || !currentUser) return false;
+            try {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'upi'), {
+                    value: upiValue,
+                    updatedAt: Date.now()
+                });
+                return true;
+            } catch (e) {
+                console.error('UPI update failed:', e);
+                return false;
+            }
+        };
+
+        window.cloudAdd = async function(colName, data) {
+            if (!db || !currentUser) return false;
+            try {
+                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', colName), data);
+                return true;
+            } catch (e) {
+                console.error('Add failed:', e);
+                return false;
+            }
+        };
+
+        window.cloudDelete = async function(colName, docId) {
+            if (!db || !currentUser || !docId) return false;
+            try {
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', colName, docId));
+                return true;
+            } catch (e) {
+                console.error('Delete failed:', e);
+                return false;
+            }
+        };
+
+        initCloudSync();
+    </script>
+
+    <!-- App Logic -->
+    <script>
+        let isAdmin = false;
+        let activeAdminName = '';
+        const ADMIN_ACCOUNTS = {
+            '2026': 'ప్రధాన అడ్మిన్ (Main Admin)',
+            '1008': 'కమిటీ సభ్యులు 1',
+            '2025': 'కమిటీ సభ్యులు 2'
+        };
+
+        window.dailyUpdates = [];
+        let pendingMedia = null;
+        window.annadanamSchedule = [];
+        window.sevaBookings = [];
+
+        const impMantras = [
+            { title: "గణేశ మంత్రం", text: "వక్రతుండ మహాకాయ సూర్యకోటి సమప్రభ | నిర్విఘ్నం కురు మే దేవ సర్వకార్యేషు సర్వదా ||" },
+            { title: "అమ్మవారి మూల మంత్రం", text: "ఓం ఐం హ్రీం శ్రీం శ్రీ మాత్రే నమః ||" },
+            { title: "హనుమాన్ మంత్రం", text: "ఓం శ్రీ హనుమతే నమః ||\nబుద్ధిర్బలం యశో ధైర్యం నిర్భయత్వ మరోగతా | అజాడ్యం వాక్పటుత్వం చ హనుమత్స్మరణాద్భవేత్ ||" },
+            { title: "గాయత్రీ మంత్రం", text: "ఓం భూర్భువః స్వః తత్సవితుర్వరేణ్యం భర్గో దేవస్య ధీమహి ధియో యో నః ప్రచోదయాత్ ||" },
+            { title: "మహా మృత్యుంజయ మంత్రం", text: "ఓం త్ర్యంబకం యజామహే సుగంధిం పుష్టివర్ధనమ్ | ఉర్వారుకమివ బంధనాన్మృత్యోర్ముక్షీయ మామృతాత్ ||" }
+        ];
+
+        const fullSahasranamas = [
+            "1. శ్రీమాతా", "2. శ్రీమహారాజ్ఞీ", "3. శ్రీమత్సింహాసనేశ్వరీ", "4. చిదగ్నికుండసంభూతా", "5. దేవకార్యసముద్యతా",
+            "6. ఉద్యద్భానుసహస్రాభా", "7. చతుర్బాహుసమన్వితా", "8. రాగస్వరూపపాశాఢ్యా", "9. క్రోధాకారాంకుశోజ్జ్వలా", "10. మనోరూపేక్షుకోదండా",
+            "11. పంచతన్మాత్రసాయకా", "12. నిజారుణప్రభాపూరమజ్జద్బ్రహ్మాండమండలా", "13. చంపకాశోకపున్నాగసౌగంధికలసత్కచా", "14. కురువిందమణిశ్రేణీకనత్కోటీరమండితా", "15. అష్టమీచంద్రవిభ్రాజదళికస్థలశోభితా",
+            "16. ముఖచంద్రకలంకభమృగనాభివిశేషకా", "17. వదనస్మరమాంగల్యగృహతోరణచిల్లికా", "18. వక్త్రలక్ష్మీపరీవాహచలన్మీనాభలోచనా", "19. నవచంపకపుష్పాభనాసాదండవిరాజితా", "20. తారాకాంతితిరస్కారినాసాభరణభాసురా"
+        ];
+
+        function switchScreen(id) {
+            document.querySelectorAll('.screen-section').forEach(el => el.classList.add('hidden-screen'));
+            const target = document.getElementById(id);
+            if (target) target.classList.remove('hidden-screen');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateAmmaPhoto(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const url = URL.createObjectURL(file);
+            document.getElementById('header-amma-logo').src = url;
+            document.getElementById('main-amma-banner').src = url;
+            showToast('అమ్మవారి ఫోటో మార్చబడింది!');
+        }
+
+        function openAdminModal() {
+            if (isAdmin) {
+                isAdmin = false;
+                activeAdminName = '';
+                document.getElementById('admin-btn').textContent = 'అడ్మిన్';
+                document.getElementById('daily-admin-form').classList.add('hidden');
+                document.getElementById('daily-admin-badge').classList.add('hidden');
+                document.getElementById('annadanam-admin-form').classList.add('hidden');
+                document.getElementById('upi-admin-form').classList.add('hidden');
+                renderDailyInfo();
+                showToast('అడ్మిన్ లాగ్ అవుట్ అయ్యారు.');
+                return;
+            }
+            document.getElementById('admin-modal').classList.remove('hidden');
+        }
+
+        function closeAdminModal() {
+            document.getElementById('admin-modal').classList.add('hidden');
+        }
+
+        function handleAdminLogin() {
+            const pin = document.getElementById('admin-pin').value.trim();
+            if (ADMIN_ACCOUNTS[pin]) {
+                isAdmin = true;
+                activeAdminName = ADMIN_ACCOUNTS[pin];
+                document.getElementById('admin-pin').value = '';
+                document.getElementById('admin-btn').textContent = 'లాగ్ అవుట్';
+                document.getElementById('daily-admin-form').classList.remove('hidden');
+                const badge = document.getElementById('daily-admin-badge');
+                badge.textContent = activeAdminName;
+                badge.classList.remove('hidden');
+                document.getElementById('annadanam-admin-form').classList.remove('hidden');
+                document.getElementById('upi-admin-form').classList.remove('hidden');
+                document.getElementById('upi-edit-input').value = document.getElementById('temple-upi-id').textContent.trim();
+                closeAdminModal();
+                renderDailyInfo();
+                showToast(`${activeAdminName} లాగిన్ విజయవంతమైంది!`);
+            } else {
+                showToast('తప్పు PIN. మళ్ళీ ప్రయత్నించండి.');
+            }
+        }
+
+        function previewDailyMedia(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const url = URL.createObjectURL(file);
+            const type = file.type.startsWith('video') ? 'video' : 'image';
+            pendingMedia = { type, url };
+            const preview = document.getElementById('daily-media-preview');
+            preview.classList.remove('hidden');
+            preview.innerHTML = type === 'image'
+                ? `<img src="${url}" class="w-full max-h-40 object-cover rounded-lg border border-amber-200">`
+                : `<video src="${url}" controls class="w-full max-h-40 rounded-lg border border-amber-200"></video>`;
+        }
+
+        async function addDailyUpdate() {
+            const text = document.getElementById('daily-text-input').value.trim();
+            if (!text && !pendingMedia) {
+                showToast('దయచేసి సమాచారం లేదా ఫోటో/వీడియో జోడించండి.');
+                return;
+            }
+            const newItem = {
+                id: Date.now(),
+                text,
+                author: activeAdminName || 'అడ్మిన్',
+                media: pendingMedia ? { type: pendingMedia.type, url: pendingMedia.url } : null,
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            };
+            const savedCloud = window.cloudAdd ? await window.cloudAdd('dailyUpdates', {
+                id: newItem.id,
+                text: newItem.text,
+                author: newItem.author,
+                time: newItem.time
+            }) : false;
+            if (!savedCloud) {
+                window.dailyUpdates.unshift(newItem);
+                renderDailyInfo();
+            }
+            document.getElementById('daily-text-input').value = '';
+            document.getElementById('daily-media-preview').classList.add('hidden');
+            document.getElementById('daily-media-preview').innerHTML = '';
+            pendingMedia = null;
+            showToast('దైనిక సమాచారం పోస్ట్ చేయబడింది!');
+        }
+
+        async function deleteDailyUpdate(id, docId) {
+            if (docId && window.cloudDelete) {
+                await window.cloudDelete('dailyUpdates', docId);
+            } else {
+                window.dailyUpdates = window.dailyUpdates.filter(u => u.id !== id);
+                renderDailyInfo();
+            }
+        }
+
+        function renderDailyInfo() {
+            const homeContainer = document.getElementById('home-daily-updates');
+            const listContainer = document.getElementById('daily-updates-list');
+            if (!homeContainer && !listContainer) return;
+
+            if (window.dailyUpdates.length === 0) {
+                const emptyHtml = '<p class="text-center text-xs text-gray-400 italic py-2">ప్రస్తుతం ఎటువంటి దైనిక సమాచారం లేదు.</p>';
+                if (homeContainer) homeContainer.innerHTML = emptyHtml;
+                if (listContainer) listContainer.innerHTML = `<div class="bg-white p-4 rounded-xl border border-amber-200">${emptyHtml}</div>`;
+                return;
+            }
+
+            const renderItem = (u) => {
+                let mediaHtml = '';
+                if (u.media) {
+                    mediaHtml = u.media.type === 'image'
+                        ? `<img src="${u.media.url}" class="w-full max-h-56 object-cover rounded-lg mt-2 border border-amber-100">`
+                        : `<video src="${u.media.url}" controls class="w-full max-h-56 rounded-lg mt-2 border border-amber-100"></video>`;
+                }
+                const delBtn = isAdmin ? `<button onclick="deleteDailyUpdate(${u.id}, '${u.docId || ''}')" class="text-[11px] text-red-600 font-semibold">తొలగించు</button>` : '';
+                return `
+                    <div class="bg-white p-3 rounded-xl border border-amber-200 shadow-sm">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-[10px] text-gray-500">🕒 ${u.time} ${u.author ? `• ${u.author}` : ''}</span>
+                            ${delBtn}
+                        </div>
+                        ${u.text ? `<p class="text-sm text-gray-800 whitespace-pre-line">${u.text}</p>` : ''}
+                        ${mediaHtml}
+                    </div>
+                `;
+            };
+
+            if (homeContainer) homeContainer.innerHTML = renderItem(window.dailyUpdates[0]);
+            if (listContainer) listContainer.innerHTML = window.dailyUpdates.map(renderItem).join('');
+        }
+
+        async function submitSevaBooking(event) {
+            event.preventDefault();
+            const booking = {
+                name: document.getElementById('seva-name').value.trim(),
+                date: document.getElementById('seva-date').value,
+                village: document.getElementById('seva-village').value.trim(),
+                phone: document.getElementById('seva-phone').value.trim(),
+                createdAt: Date.now()
+            };
+            const savedCloud = window.cloudAdd ? await window.cloudAdd('sevaBookings', booking) : false;
+            if (!savedCloud) {
+                window.sevaBookings.unshift(booking);
+                renderSevaBookings();
+            }
+            event.target.reset();
+            showToast('సేవ బుకింగ్ నమోదు చేయబడింది!');
+        }
+
+        function renderSevaBookings() {
+            const container = document.getElementById('seva-list-container');
+            if (!container) return;
+            container.innerHTML = window.sevaBookings.map(b => `
+                <div class="bg-white p-3 rounded-xl border border-amber-200 text-xs">
+                    <p class="font-bold text-[#800000]">${b.name} (${b.village})</p>
+                    <p class="text-gray-600">తేదీ: ${b.date} | ఫోన్: ${b.phone}</p>
+                </div>
+            `).join('');
+        }
+
+        async function addAnnadanam() {
+            const date = document.getElementById('anna-date').value;
+            const donor = document.getElementById('anna-donor').value.trim();
+            const village = document.getElementById('anna-village').value.trim();
+            if (!date || !donor) return;
+            const entry = { date, donor, village, createdAt: Date.now() };
+            const savedCloud = window.cloudAdd ? await window.cloudAdd('annadanam', entry) : false;
+            if (!savedCloud) {
+                window.annadanamSchedule.unshift(entry);
+                renderAnnadanamSchedule();
+            }
+            document.getElementById('anna-donor').value = '';
+            document.getElementById('anna-village').value = '';
+            showToast('అన్నదాన వివరాలు జోడించబడ్డాయి.');
+        }
+
+        function renderAnnadanamSchedule() {
+            const el = document.getElementById('annadanam-list');
+            if (!el) return;
+            if (window.annadanamSchedule.length === 0) {
+                el.innerHTML = '<div class="bg-white p-4 rounded-xl border border-amber-200 text-center text-xs text-gray-400 italic">అన్నదాన వివరాలు ఇంకా నమోదు కాలేదు.</div>';
+                return;
+            }
+            el.innerHTML = window.annadanamSchedule.map(a => `
+                <div class="bg-white p-3 rounded-xl border border-amber-200 shadow-sm text-xs">
+                    <p class="font-bold text-[#800000]">${a.donor} ${a.village ? `(${a.village})` : ''}</p>
+                    <p class="text-gray-600 mt-0.5">తేదీ: ${a.date}</p>
+                </div>
+            `).join('');
+        }
+
+        function renderMantras() {
+            const el = document.getElementById('imp-mantras-list');
+            if (!el) return;
+            el.innerHTML = impMantras.map(m => `
+                <div class="bg-white p-3 rounded-xl border border-amber-200 shadow-sm">
+                    <p class="text-xs font-bold text-[#800000] mb-1">${m.title}</p>
+                    <p class="text-xs text-gray-700 whitespace-pre-line leading-relaxed">${m.text}</p>
+                </div>
+            `).join('');
+        }
+
+        function renderSahasranamas() {
+            const el = document.getElementById('sahasranama-list');
+            const query = (document.getElementById('sahasranama-search')?.value || '').trim();
+            if (!el) return;
+            const filtered = query ? fullSahasranamas.filter(n => n.includes(query)) : fullSahasranamas;
+            el.innerHTML = filtered.map(n => `
+                <div class="bg-white px-3 py-2 rounded-lg border border-amber-100 text-xs text-[#2c1810]">${n}</div>
+            `).join('');
+        }
+
+        function copyUpiId() {
+            const upi = document.getElementById('temple-upi-id').textContent.trim();
+            const temp = document.createElement('textarea');
+            temp.value = upi;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('UPI ID కాపీ చేయబడింది: ' + upi);
+        }
+
+        async function updateUpiId() {
+            if (!isAdmin) return;
+            const input = document.getElementById('upi-edit-input');
+            const newUpi = (input?.value || '').trim();
+            if (!newUpi) {
+                showToast('దయచేసి సరైన UPI ID / నంబర్ నమోదు చేయండి.');
+                return;
+            }
+            document.getElementById('temple-upi-id').textContent = newUpi;
+            if (window.cloudSetUpi) {
+                await window.cloudSetUpi(newUpi);
+            }
+            showToast('UPI ID విజయవంతంగా అప్‌డేట్ చేయబడింది!');
+        }
+
+        function showToast(message) {
+            let toast = document.getElementById('app-toast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'app-toast';
+                toast.className = 'fixed bottom-20 left-1/2 -translate-x-1/2 bg-[#2c1810] text-amber-100 text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg z-50 transition-opacity duration-300 opacity-0 pointer-events-none whitespace-nowrap';
+                document.body.appendChild(toast);
+            }
+            toast.textContent = message;
+            toast.classList.remove('opacity-0');
+            toast.classList.add('opacity-100');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0');
+            }, 2500);
+        }
+
+        function updateLiveDateAndStatus() {
+            const now = new Date();
+            const days = ['ఆదివారం', 'సోమవారం', 'మంగళవారం', 'బుధవారం', 'గురువారం', 'శుక్రవారం', 'శనివారం'];
+            const months = ['జనవరి', 'ఫిబ్రవరి', 'మార్చి', 'ఏప్రిల్', 'మే', 'జూన్', 'జూలై', 'ఆగస్టు', 'సెప్టెంబర్', 'అక్టోబర్', 'నవంబర్', 'డిసెంబర్'];
+            const dateEl = document.getElementById('live-telugu-date');
+            if (dateEl) {
+                dateEl.textContent = `${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}, ${days[now.getDay()]}`;
+            }
+
+            const mins = now.getHours() * 60 + now.getMinutes();
+            const isOpen = (mins >= 360 && mins <= 750) || (mins >= 990 && mins <= 1230);
+            const badge = document.getElementById('temple-status-badge');
+            if (badge) {
+                badge.textContent = isOpen ? 'తెరిచి ఉంది' : 'మూసి ఉంది';
+                badge.className = `px-2 py-0.5 rounded-full font-bold text-[10px] ${isOpen ? 'bg-green-600' : 'bg-red-600'} text-white`;
+            }
+
+            const rahuTimes = [
+                "4:30 PM - 6:00 PM", "7:30 AM - 9:00 AM", "3:00 PM - 4:30 PM",
+                "12:00 PM - 1:30 PM", "1:30 PM - 3:00 PM", "10:30 AM - 12:00 PM", "9:00 AM - 10:30 AM"
+            ];
+            const rahuEl = document.getElementById('panchang-rahukalam');
+            if (rahuEl) rahuEl.textContent = rahuTimes[now.getDay()];
+        }
+
+        window.renderDailyInfo = renderDailyInfo;
+        window.renderSevaBookings = renderSevaBookings;
+        window.renderAnnadanamSchedule = renderAnnadanamSchedule;
+
+        window.onload = function () {
+            updateLiveDateAndStatus();
+            setInterval(updateLiveDateAndStatus, 60000);
+            renderDailyInfo();
+            renderAnnadanamSchedule();
+            renderMantras();
+            renderSahasranamas();
+        };
+    </script>
+</body>
+</html>
